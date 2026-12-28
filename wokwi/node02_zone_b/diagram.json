@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "author": "Nguyen Hoai Sang (24139043)",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0 },
+    { "type": "wokwi-dht22", "id": "dht1", "top": -40, "left": 180, "attrs": { "temperature": "4", "humidity": "65" } },
+    { "type": "wokwi-pushbutton", "id": "btn_dup", "top": 120, "left": 180, "attrs": { "color": "blue", "label": "Dup seq" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "dht1:VCC", "esp:3V3", "red", [] ],
+    [ "dht1:GND", "esp:GND.1", "black", [] ],
+    [ "dht1:SDA", "esp:15", "green", [] ],
+    [ "btn_dup:1.l", "esp:4", "blue", [] ],
+    [ "btn_dup:2.l", "esp:GND.2", "black", [] ]
+  ]
+}

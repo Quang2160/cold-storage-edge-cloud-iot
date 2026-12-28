@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "author": "Nguyen Hoai Sang (24139043)",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0 },
+    { "type": "wokwi-lcd2004", "id": "lcd1", "top": -10, "left": 210, "attrs": { "pins": "i2c", "i2cAddress": "0x27" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "lcd1:VCC", "esp:5V", "red", [] ],
+    [ "lcd1:GND", "esp:GND.1", "black", [] ],
+    [ "lcd1:SDA", "esp:21", "blue", [] ],
+    [ "lcd1:SCL", "esp:22", "yellow", [] ]
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "author": "Nguyen Hoai Sang (24139043)",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0 },
+    { "type": "wokwi-dht22", "id": "dht1", "top": -40, "left": 190, "attrs": { "temperature": "5", "humidity": "60" } },
+    { "type": "wokwi-slide-switch", "id": "sw_door", "top": 110, "left": 190 },
+    { "type": "wokwi-buzzer", "id": "bz1", "top": -20, "left": -150 },
+    { "type": "wokwi-led", "id": "led_alarm", "top": 110, "left": -130, "attrs": { "color": "red" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 170, "left": -130, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "dht1:VCC", "esp:3V3", "red", [] ],
+    [ "dht1:GND", "esp:GND.1", "black", [] ],
+    [ "dht1:SDA", "esp:15", "green", [] ],
+    [ "sw_door:2", "esp:4", "purple", [] ],
+    [ "sw_door:1", "esp:GND.2", "black", [] ],
+    [ "bz1:2", "esp:18", "yellow", [] ],
+    [ "bz1:1", "esp:GND.3", "black", [] ],
+    [ "led_alarm:A", "esp:19", "red", [] ],
+    [ "led_alarm:C", "r1:1", "black", [] ],
+    [ "r1:2", "esp:GND.3", "black", [] ]
+  ]
+}
