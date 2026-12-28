@@ -9,9 +9,7 @@ from __future__ import annotations
 import os
 import secrets
 from pathlib import Path
-from typing import Optional
-
-import paho.mqtt.client as mqtt
+from typing import Any, Optional
 
 # --- Thư mục dự án & lưu trữ cục bộ ---
 BASE_DIR = Path(__file__).resolve().parent
@@ -136,8 +134,10 @@ def create_mqtt_client(
     lwt_payload: str = "offline",
     lwt_qos: int = 1,
     lwt_retain: bool = True,
-) -> mqtt.Client:
+) -> Any:
     """Khởi tạo Paho MQTT v2 client gắn sẵn tài khoản xác thực và LWT (nếu có)."""
+    import paho.mqtt.client as mqtt
+
     client = mqtt.Client(
         callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
         client_id=client_id,
