@@ -1,0 +1,6 @@
+paho-mqtt>=2.1.0
+flask>=3.0.0
+amqtt>=0.11.0
+argon2-cffi>=23.1.0
+matplotlib>=3.8.0
+requests>=2.31.0

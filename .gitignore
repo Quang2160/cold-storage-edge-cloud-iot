@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Runtime data & secrets (khong bao gio commit mat khau hay DB tam)
+data/.mqtt_secret
+data/broker_passwords
+data/*.db
+data/*.db-journal
+data/*.csv
+*.log
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
