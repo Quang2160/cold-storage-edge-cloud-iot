@@ -1,0 +1,11 @@
+tc_id,description,status,detail
+TC01,Đủ 3 node online <= 10s,PASS,0.02s
+TC02,Đúng định dạng JSON chuẩn,PASS,rows=5
+TC03,Lệnh có id <= 2s & chống trùng,PASS,67.7 ms
+TC04,Lệnh sai bị bỏ qua & API trả 400,PASS,http=400
+TC05,Tiêm gai +48.5 °C không báo giả,PASS,alerts=[]
+TC06,Mở cửa + tăng nhiệt bật còi,PASS,buzzer=False
+TC07,Dừng NODE_03 báo offline <= 15s,PASS,1.02s
+TC08,Bật lại NODE_03 báo online <= 10s,PASS,0.08s
+TC09,20 lệnh mạng yếu đạt >= 95%,PASS,20/20 (100.0%)
+TC10,Mất Cloud vẫn bật còi <= 5s & đồng bộ bù,PASS,"buzzer=1.41s, sync=True"

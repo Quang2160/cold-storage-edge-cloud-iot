@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giám sát Kho lạnh Đa vùng (Edge - Cloud)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.35rem; font-weight: 700; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .badge.ok { border-color: var(--ok); color: var(--ok); }
+    .badge.warn { border-color: var(--warn); color: var(--warn); }
+    .badge.danger { border-color: var(--danger); color: var(--danger); }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .card-title { font-weight: 600; font-size: 1rem; }
+    .temp-big { font-size: 2rem; font-weight: 700; color: var(--accent); margin: 6px 0; }
+    .meta { font-size: 0.88rem; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    button, a.btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-block;
+    }
+    button:hover, a.btn:hover { border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #0284c7; }
+    button.danger { background: #b91c1c; border-color: #b91c1c; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .status-msg { font-size: 0.84rem; color: var(--accent); margin-top: 8px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Hệ thống Giám sát Kho lạnh Đa vùng (Edge – Cloud)</h1>
+        <div class="meta">Cập nhật tự động mỗi 2 giây | Nguồn dữ liệu: SQLite &amp; MQTT</div>
+      </div>
+      <div class="badges">
+        <span id="badge-mode" class="badge ok">Chế độ: EDGE</span>
+        <span id="badge-cloud" class="badge ok">Cloud: ONLINE</span>
+        <span id="badge-buzzer" class="badge">Còi NODE_03: TẮT</span>
+      </div>
+    </header>
+
+    <section class="grid-3">
+      <div class="card" id="card-NODE_01">
+        <div class="card-header">
+          <span class="card-title">NODE_01 — Buồng cấp đông (Zone A)</span>
+          <span id="status-NODE_01" class="badge danger">OFFLINE</span>
+        </div>
+        <div class="temp-big" id="temp-NODE_01">-- °C</div>
+        <div class="meta" id="meta-NODE_01">Độ ẩm: -- % | Ngưỡng: -20 .. -15 °C (nguy hiểm &gt; -12 °C)</div>
+      </div>
+
+      <div class="card" id="card-NODE_02">
+        <div class="card-header">
+          <span class="card-title">NODE_02 — Buồng mát (Zone B)</span>
+          <span id="status-NODE_02" class="badge danger">OFFLINE</span>
+        </div>
+        <div class="temp-big" id="temp-NODE_02">-- °C</div>
+        <div class="meta" id="meta-NODE_02">Độ ẩm: -- % | Ngưỡng: 2 .. 6 °C</div>
+      </div>
+
+      <div class="card" id="card-NODE_03">
+        <div class="card-header">
+          <span class="card-title">NODE_03 — Cửa kho &amp; Còi báo động</span>
+          <span id="status-NODE_03" class="badge danger">OFFLINE</span>
+        </div>
+        <div class="temp-big" id="temp-NODE_03">-- °C</div>
+        <div class="meta" id="meta-NODE_03">Cửa: -- | Ngưỡng: &lt; 8 °C</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Điều khiển &amp; Cấu hình hệ thống</span>
+        </div>
+        <div class="controls">
+          <button class="danger" onclick="sendBuzzer('ON')">Bật còi NODE_03</button>
+          <button onclick="sendBuzzer('OFF')">Tắt còi NODE_03</button>
+          <button class="primary" onclick="setMode('EDGE')">Chế độ EDGE</button>
+          <button onclick="setMode('SERVER')">Chế độ SERVER</button>
+          <button onclick="toggleCloud()">Đổi trạng thái mạng Cloud</button>
+          <a class="btn" href="/api/export.csv">Xuất export.csv</a>
+        </div>
+        <div class="status-msg" id="action-msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Thống kê lưu lượng &amp; độ trễ (EDGE vs SERVER)</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Chế độ</th>
+              <th>Số gói Cloud</th>
+              <th>Tổng Payload (bytes)</th>
+            </tr>
+          </thead>
+          <tbody id="traffic-body">
+            <tr><td colspan="3" class="meta">Chưa có dữ liệu lưu lượng</td></tr>
+          </tbody>
+        </table>
+        <div class="meta" id="latency-summary" style="margin-top: 10px;">Độ trễ lệnh: chưa có mẫu</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Nhật ký cảnh báo đa vùng gần nhất</span>
+        <span id="active-alerts-count" class="badge">Đang kích hoạt: 0</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Thời gian</th>
+            <th>Luật cảnh báo</th>
+            <th>Trạng thái</th>
+            <th>Mức độ</th>
+            <th>Nguồn</th>
+            <th>Chi tiết</th>
+          </tr>
+        </thead>
+        <tbody id="alerts-body">
+          <tr><td colspan="6" class="meta">Chưa có cảnh báo nào</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    let currentCloudOnline = true;
+
+    function fmtTime(ts) {
+      if (!ts) return '--';
+      return new Date(ts * 1000).toLocaleTimeString('vi-VN');
+    }
+
+    function setMsg(text) {
+      document.getElementById('action-msg').textContent = text;
+    }
+
+    async function sendBuzzer(action) {
+      try {
+        const res = await fetch('/api/cmd', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ node_id: 'NODE_03', target: 'BUZZER', action })
+        });
+        const data = await res.json();
+        setMsg(res.ok ? `Đã gửi lệnh còi ${action} (id=${data.command.id})` : `Lỗi: ${data.error}`);
+        refreshAll();
+      } catch (e) {
+        setMsg('Lỗi kết nối tới Cloud Server');
+      }
+    }
+
+    async function setMode(mode) {
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode })
+        });
+        const data = await res.json();
+        setMsg(res.ok ? `Đã chuyển sang chế độ ${data.config.mode}` : `Lỗi: ${data.error}`);
+        refreshAll();
+      } catch (e) {
+        setMsg('Lỗi kết nối tới Cloud Server');
+      }
+    }
+
+    async function toggleCloud() {
+      try {
+        const nextVal = !currentCloudOnline;
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cloud_online: nextVal })
+        });
+        const data = await res.json();
+        setMsg(res.ok ? `Giả lập Cloud: ${data.config.cloud_online ? 'ONLINE' : 'OFFLINE'}` : `Lỗi: ${data.error}`);
+        refreshAll();
+      } catch (e) {
+        setMsg('Lỗi kết nối tới Cloud Server');
+      }
+    }
+
+    async function refreshState() {
+      const res = await fetch('/api/state');
+      if (!res.ok) return;
+      const st = await res.json();
+      currentCloudOnline = !!st.cloud_online;
+
+      const bMode = document.getElementById('badge-mode');
+      bMode.textContent = `Chế độ: ${st.mode}`;
+      bMode.className = `badge ${st.mode === 'EDGE' ? 'ok' : 'warn'}`;
+
+      const bCloud = document.getElementById('badge-cloud');
+      bCloud.textContent = `Cloud: ${st.cloud_online ? 'ONLINE' : 'OFFLINE'}`;
+      bCloud.className = `badge ${st.cloud_online ? 'ok' : 'danger'}`;
+
+      const bBuz = document.getElementById('badge-buzzer');
+      bBuz.textContent = `Còi NODE_03: ${st.buzzer_on ? 'BẬT' : 'TẮT'}`;
+      bBuz.className = `badge ${st.buzzer_on ? 'danger' : 'ok'}`;
+
+      for (const nid of ['NODE_01', 'NODE_02', 'NODE_03']) {
+        const info = st.nodes[nid];
+        if (!info) continue;
+        const sEl = document.getElementById(`status-${nid}`);
+        sEl.textContent = info.online ? 'ONLINE' : 'OFFLINE';
+        sEl.className = `badge ${info.online ? 'ok' : 'danger'}`;
+
+        const latest = info.latest;
+        const tEl = document.getElementById(`temp-${nid}`);
+        const mEl = document.getElementById(`meta-${nid}`);
+        if (latest && latest.temp_c !== null && latest.temp_c !== undefined) {
+          tEl.textContent = `${Number(latest.temp_c).toFixed(2)} °C`;
+          if (nid === 'NODE_03') {
+            const doorTxt = latest.door_open ? 'ĐANG MỞ' : 'ĐÓNG';
+            mEl.textContent = `Cửa: ${doorTxt} | Cập nhật: ${fmtTime(latest.ts)}`;
+          } else {
+            const humTxt = latest.hum_pct !== null && latest.hum_pct !== undefined ? `${Number(latest.hum_pct).toFixed(1)} %` : '-- %';
+            mEl.textContent = `Độ ẩm: ${humTxt} | Cập nhật: ${fmtTime(latest.ts)}`;
+          }
+        }
+      }
+
+      document.getElementById('active-alerts-count').textContent = `Đang kích hoạt: ${st.active_alerts.length}`;
+    }
+
+    async function refreshStats() {
+      const res = await fetch('/api/stats');
+      if (!res.ok) return;
+      const stats = await res.json();
+      const tBody = document.getElementById('traffic-body');
+      const entries = Object.entries(stats.traffic || {});
+      if (entries.length === 0) {
+        tBody.innerHTML = '<tr><td colspan="3" class="meta">Chưa có dữ liệu lưu lượng</td></tr>';
+      } else {
+        tBody.innerHTML = entries
+          .map(([mode, v]) => `<tr><td>${mode}</td><td>${v.packet_count}</td><td>${v.total_bytes}</td></tr>`)
+          .join('');
+      }
+      const lat = stats.latency || {};
+      document.getElementById('latency-summary').textContent =
+        `Độ trễ lệnh: ${lat.ack_count || 0}/${lat.total_cmds || 0} ACK | TB: ${lat.avg_ms ?? '--'} ms | Max: ${lat.max_ms ?? '--'} ms`;
+    }
+
+    async function refreshAlerts() {
+      const res = await fetch('/api/alerts?limit=15');
+      if (!res.ok) return;
+      const data = await res.json();
+      const aBody = document.getElementById('alerts-body');
+      const items = data.items || [];
+      if (items.length === 0) {
+        aBody.innerHTML = '<tr><td colspan="6" class="meta">Chưa có cảnh báo nào</td></tr>';
+      } else {
+        aBody.innerHTML = items
+          .map(a => `<tr>
+            <td>${fmtTime(a.ts)}</td>
+            <td>${a.rule}</td>
+            <td>${a.state}</td>
+            <td>${a.severity}</td>
+            <td>${a.source}</td>
+            <td>${a.message}</td>
+          </tr>`)
+          .join('');
+      }
+    }
+
+    async function refreshAll() {
+      await Promise.all([refreshState(), refreshStats(), refreshAlerts()]);
+    }
+
+    refreshAll();
+    setInterval(refreshAll, 2000);
+  </script>
+</body>
+</html>
